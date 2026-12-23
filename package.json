@@ -1,0 +1,56 @@
+{
+  "name": "neon-deck-ui",
+  "version": "0.1.0",
+  "description": "NEON DECK — 赛博终端风格 Vue 3 PC 端 UI 组件库",
+  "type": "module",
+  "license": "MIT",
+  "author": "lvggg",
+  "keywords": [
+    "vue",
+    "vue3",
+    "ui",
+    "components",
+    "cyberpunk",
+    "neon",
+    "terminal",
+    "desktop"
+  ],
+  "main": "./dist/neon-deck-ui.umd.cjs",
+  "module": "./dist/neon-deck-ui.es.js",
+  "unpkg": "./dist/neon-deck-ui.umd.cjs",
+  "jsdelivr": "./dist/neon-deck-ui.umd.cjs",
+  "exports": {
+    ".": {
+      "import": "./dist/neon-deck-ui.es.js",
+      "require": "./dist/neon-deck-ui.umd.cjs"
+    },
+    "./style.css": "./dist/index.css",
+    "./dist/index.css": "./dist/index.css",
+    "./*": "./*"
+  },
+  "files": [
+    "dist",
+    "docs",
+    "README.md"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:demo": "vite build --config vite.demo.config.js",
+    "preview": "vite preview",
+    "preview:demo": "vite preview --config vite.demo.config.js",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "vue": "^3.3.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "marked": "^18.4.4",
+    "vite": "^5.4.11",
+    "vue": "^3.5.13"
+  }
+}

@@ -1,0 +1,65 @@
+/* ============================================================
+ * NEON DECK UI — Base
+ * ============================================================ */
+[class^='nd-'],
+[class*=' nd-'],
+[class^='nd-'] *,
+[class*=' nd-'] * {
+  box-sizing: border-box;
+}
+
+/* 通用切角 */
+.nd-cut {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--nd-cut)) 0,
+    100% var(--nd-cut),
+    100% 100%,
+    var(--nd-cut) 100%,
+    0 calc(100% - var(--nd-cut))
+  );
+}
+
+/* 终端小标签 */
+.nd-mono-label {
+  font-family: var(--nd-font);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--nd-text-3);
+}
+
+/* 霓虹滚动条 */
+.nd-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.nd-scroll::-webkit-scrollbar-track {
+  background: rgba(0, 240, 255, 0.04);
+}
+.nd-scroll::-webkit-scrollbar-thumb {
+  background: rgba(0, 240, 255, 0.28);
+  border-radius: 0;
+}
+.nd-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 240, 255, 0.55);
+}
+
+/* 全局浮层通用过渡 */
+.nd-pop-enter-active,
+.nd-pop-leave-active {
+  transition: opacity var(--nd-transition), transform var(--nd-transition);
+}
+.nd-pop-enter-from,
+.nd-pop-leave-to {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class^='nd-'],
+  [class*=' nd-'] {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

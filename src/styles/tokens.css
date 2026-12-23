@@ -1,0 +1,59 @@
+/* ============================================================
+ * NEON DECK UI — Design Tokens
+ * 赛博终端风格：深空底 + 霓虹描边 + 等宽字体 + 硬朗切角
+ * ============================================================ */
+:root {
+  color-scheme: dark;
+
+  /* 霓虹主色 */
+  --nd-cyan: #00f0ff;
+  --nd-cyan-rgb: 0, 240, 255;
+  --nd-magenta: #ff2bd6;
+  --nd-magenta-rgb: 255, 43, 214;
+  --nd-lime: #b6ff3c;
+  --nd-lime-rgb: 182, 255, 60;
+  --nd-amber: #ffb020;
+  --nd-amber-rgb: 255, 176, 32;
+  --nd-red: #ff3b5c;
+  --nd-red-rgb: 255, 59, 92;
+  --nd-violet: #8b5cff;
+  --nd-violet-rgb: 139, 92, 255;
+
+  /* 背景层 */
+  --nd-bg: #05070d;
+  --nd-bg-deep: #020409;
+  --nd-panel: #0a1020;
+  --nd-panel-2: #0d152b;
+  --nd-panel-3: #131f3d;
+  --nd-mask: rgba(2, 4, 9, 0.74);
+
+  /* 文本层 */
+  --nd-text: #d9f6ff;
+  --nd-text-2: #8aa8bd;
+  --nd-text-3: #4d6579;
+  --nd-text-inverse: #021016;
+
+  /* 线条 */
+  --nd-line: rgba(0, 240, 255, 0.22);
+  --nd-line-strong: rgba(0, 240, 255, 0.55);
+  --nd-line-soft: rgba(0, 240, 255, 0.1);
+
+  /* 字体 */
+  --nd-font: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', 'SFMono-Regular',
+    Consolas, 'Courier New', monospace;
+
+  /* 尺寸 */
+  --nd-radius: 2px;
+  --nd-control-h: 34px;
+  --nd-control-h-sm: 28px;
+  --nd-control-h-lg: 42px;
+  --nd-cut: 8px;
+
+  /* 层级 */
+  --nd-z-popup: 2100;
+  --nd-z-message: 3200;
+
+  /* 动效 */
+  --nd-transition: 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --nd-transition-slow: 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
