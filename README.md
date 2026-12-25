@@ -1,6 +1,14 @@
 # NEON DECK UI
 
+[![npm version](https://img.shields.io/npm/v/neon-deck-ui.svg)](https://www.npmjs.com/package/neon-deck-ui)
+[![npm downloads](https://img.shields.io/npm/dm/neon-deck-ui.svg)](https://www.npmjs.com/package/neon-deck-ui)
+[![license](https://img.shields.io/npm/l/neon-deck-ui.svg)](https://github.com/LJG-111/neon-deck-ui/blob/main/LICENSE)
+[![vue](https://img.shields.io/badge/vue-3.x-42b883.svg)](https://vuejs.org/)
+[![demo](https://img.shields.io/badge/demo-online-00f0ff.svg)](https://ljg-111.github.io/neon-deck-ui/)
+
 > 赛博终端风格 · PC 端 Vue 3 UI 组件库 · 零运行时依赖
+
+在线演示文档：https://ljg-111.github.io/neon-deck-ui/
 
 深空底色、霓虹描边、等宽字体、硬朗切角、终端窗口装饰——一套有鲜明个性的桌面端组件库。
 基于 Vue 3 `<script setup>` 开发，纯 JavaScript，无 TypeScript 运行时负担，无第三方样式/工具库依赖。
