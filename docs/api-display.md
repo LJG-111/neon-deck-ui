@@ -1,6 +1,6 @@
 # 展示组件 API
 
-neon-deck-ui 展示类组件的 API 参考，涵盖标签、徽标、头像、卡片、表格、进度条、时间轴、折叠面板、标签页、空状态、骨架屏与分割线等 14 个组件。所有组件均已通过 `app.use(NeonDeckUI)` 全局注册（组件名 `NdXxx`，模板中使用 kebab-case 标签如 `<nd-tag>`），也可从 `neon-deck-ui` 具名导入。
+neon-deck-ui 展示类组件的 API 参考，涵盖标签、徽标、头像、卡片、表格、进度条、时间轴、折叠面板、标签页、空状态、骨架屏、分割线、轮播图、轮播图项与图片共 17 个组件。所有组件均已通过 `app.use(NeonDeckUI)` 全局注册（组件名 `NdXxx`，模板中使用 kebab-case 标签如 `<nd-tag>`），也可从 `neon-deck-ui` 具名导入。
 
 ## Tag 标签
 
@@ -492,3 +492,148 @@ const active = ref('a')
 | 插槽 | 作用域参数 | 说明 |
 | --- | --- | --- |
 | default | — | 分割线文案内容，替换 `content` 属性的纯文本，仅水平方向且存在内容时渲染 |
+
+## Carousel 轮播图
+
+轮播图容器，需配合 `nd-carousel-item` 使用；支持自动播放、循环、横向 / 纵向方向、指示器位置与箭头显示方式。
+
+```vue
+<script setup>
+import { ref } from 'vue'
+
+const active = ref(0)
+</script>
+
+<template>
+  <nd-carousel v-model="active" height="240px" :interval="4000" indicator-position="outside">
+    <nd-carousel-item>
+      <div class="slide slide-1">SLIDE 01</div>
+    </nd-carousel-item>
+    <nd-carousel-item>
+      <div class="slide slide-2">SLIDE 02</div>
+    </nd-carousel-item>
+    <nd-carousel-item>
+      <div class="slide slide-3">SLIDE 03</div>
+    </nd-carousel-item>
+  </nd-carousel>
+</template>
+```
+
+### Props
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| modelValue | `Number` | `0` | 当前激活项索引，配合 `v-model` 使用 |
+| height | `String` | `'300px'` | 容器高度（任意合法 CSS 高度值） |
+| autoplay | `Boolean` | `true` | 是否自动切换 |
+| interval | `Number` | `3000` | 自动切换间隔（毫秒），最小 300 |
+| loop | `Boolean` | `true` | 是否循环播放；为 `false` 时在首 / 尾项不再继续切换 |
+| arrow | `String` | `'hover'` | 切换箭头显示方式，可选 `hover`（悬停时显示）/ `always` / `never` |
+| indicatorPosition | `String` | `''` | 指示器位置，可选 `''`（容器内）/ `outside`（容器外下方） |
+| direction | `String` | `'horizontal'` | 滚动方向，可选 `horizontal` / `vertical` |
+| pauseOnHover | `Boolean` | `true` | 鼠标悬停时是否暂停自动切换 |
+
+### Events
+
+| 事件 | 回调参数 | 说明 |
+| --- | --- | --- |
+| update:modelValue | `(index: number)` | `v-model` 值更新时触发 |
+| change | `(index: number)` | 激活项变化时触发 |
+
+### Slots
+
+| 插槽 | 作用域参数 | 说明 |
+| --- | --- | --- |
+| default | — | 通常嵌套多个 `nd-carousel-item` |
+
+### 方法
+
+| 方法 | 参数 | 返回值 | 说明 |
+| --- | --- | --- | --- |
+| prev | — | — | 切换到上一项 |
+| next | — | — | 切换到下一项 |
+| goTo | `(index: number)` | — | 切换到指定项；索引越界时按 `loop` 设置处理 |
+| play | — | — | 重新开始自动切换 |
+| stop | — | — | 停止自动切换 |
+
+其他说明：
+
+- 未插入任何 `nd-carousel-item` 时容器内显示 `// NO SLIDES`。
+- 仅有一项时不显示切换箭头，也不会自动切换。
+- `autoplay` / `interval` 变化或幻灯片数量变化时，自动切换计时器会重新开始。
+
+## CarouselItem 轮播图项
+
+轮播图子项，必须嵌套在 `nd-carousel` 的默认插槽中，内容由默认插槽提供。
+
+```vue
+<nd-carousel v-model="active">
+  <nd-carousel-item>
+    <img src="/slide-1.jpg" alt="slide 1" style="width: 100%; height: 100%; object-fit: cover" />
+  </nd-carousel-item>
+</nd-carousel>
+```
+
+### Slots
+
+| 插槽 | 作用域参数 | 说明 |
+| --- | --- | --- |
+| default | — | 幻灯片内容 |
+
+其他说明：
+
+- 无 Props、无 Events、无 defineExpose 方法；子项在挂载时向所属 `nd-carousel` 注册，卸载时注销。
+- 子项铺满轮播容器；非激活项处于隐藏状态（`display: none`），激活项按切换方向播放滑入动画。
+
+## Image 图片
+
+图片组件，提供加载占位、加载失败提示、懒加载与全屏预览（支持多图切换）。
+
+```vue
+<script setup>
+const slides = ['/slide-1.jpg', '/slide-2.jpg']
+</script>
+
+<template>
+  <nd-image src="/slide-1.jpg" alt="示例" :width="160" :height="120" fit="cover" />
+  <nd-image src="/slide-1.jpg" alt="示例" :preview-src-list="slides" lazy />
+  <nd-image src="/broken.jpg" alt="加载失败">
+    <template #error><span>图片加载失败</span></template>
+  </nd-image>
+</template>
+```
+
+### Props
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| src | `String` | `''` | 图片地址 |
+| alt | `String` | `''` | 原生 `alt` 属性 |
+| width | `String \| Number` | `''` | 宽度，数字按 `px` 处理 |
+| height | `String \| Number` | `''` | 高度，数字按 `px` 处理 |
+| fit | `String` | `'cover'` | 图片填充方式，对应原生 `object-fit` |
+| lazy | `Boolean` | `false` | 是否懒加载：图片进入可视区域后才加载 |
+| placeholder | `String` | `'LOADING...'` | 加载中显示的占位文案 |
+| previewSrcList | `Array` | `[]` | 预览图地址列表；为非空数组时点击图片打开全屏预览 |
+
+### Events
+
+| 事件 | 回调参数 | 说明 |
+| --- | --- | --- |
+| load | `(event: Event)` | 图片加载成功时触发 |
+| error | `(event: Event)` | 图片加载失败时触发 |
+| switch | `(index: number)` | 预览切换图片时触发，参数为新图片索引 |
+| close | `()` | 预览关闭时触发 |
+
+### Slots
+
+| 插槽 | 作用域参数 | 说明 |
+| --- | --- | --- |
+| placeholder | — | 自定义加载中占位内容，替换 `placeholder` 文案 |
+| error | — | 自定义加载失败内容 |
+
+其他说明：
+
+- 预览浮层传送至 `body` 渲染，打开期间锁定 `body` 滚动；点击遮罩、关闭按钮或按 `ESC` 关闭；多图时可通过左右箭头按钮或键盘 `←` / `→` 切换。
+- 初始预览图片为 `previewSrcList` 中与 `src` 相等的一项，找不到时取第一项。
+

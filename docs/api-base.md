@@ -1,6 +1,6 @@
 # 基础组件 API
 
-neon-deck-ui 基础录入类组件的 API 参考，涵盖按钮、输入框、数字输入框、选择器、多选框、多选框组、单选框、单选框组、开关、滑块、表单与表单项共 12 个组件。所有组件均已通过 `app.use(NeonDeckUI)` 全局注册（组件名 `NdXxx`，模板中使用 kebab-case 标签如 `<nd-button>`），也可从 `neon-deck-ui` 具名导入。
+neon-deck-ui 基础录入类组件的 API 参考，涵盖按钮、输入框、数字输入框、选择器、多选框、多选框组、单选框、单选框组、开关、滑块、表单、表单项、上传、日期选择器、级联选择、树形控件、颜色选择器与评分共 18 个组件。所有组件均已通过 `app.use(NeonDeckUI)` 全局注册（组件名 `NdXxx`，模板中使用 kebab-case 标签如 `<nd-button>`），也可从 `neon-deck-ui` 具名导入。
 
 ## Button 按钮
 
@@ -589,3 +589,412 @@ async function onSubmit() {
 - FormItem 通过 `provide('ndFormItem')` 向内部录入控件（`nd-input`、`nd-input-number`、`nd-select`、`nd-checkbox`、`nd-radio`、`nd-switch`、`nd-slider` 等）提供 `validateState`、`errorMessage`、`onFieldChange()`、`onFieldBlur()`，这些控件会自动注入并联动校验、显示错误态。
 - 触发规则：控件**失焦**时校验 `trigger` 为 `blur` 及未指定 `trigger` 的规则；控件**值变化**时，仅当该项已处于校验错误状态、或存在显式 `trigger: 'change'` 的规则时才重新校验。
 - `resetFields()` 的行为：把挂载时记录的字段初始值克隆写回 `model` 中 `prop` 对应的路径（支持嵌套路径），随后清除校验状态。
+
+## Upload 上传
+
+文件上传组件，支持点击选择与拖拽上传、多选、类型 / 大小 / 数量限制、文件列表（进度、删除）、图片预览。组件**不内置任何后端地址**，需由使用者传入 `action` 上传地址或 `customRequest` 自定义上传函数。
+
+```vue
+<script setup>
+import { ref } from 'vue'
+
+const fileList = ref([])
+
+// 方式一：传入上传地址
+// <nd-upload v-model="fileList" action="https://your-server.example/upload" />
+
+// 方式二：自定义上传（以下为模拟上传进度的示例）
+function mockRequest({ file, onProgress, onSuccess }) {
+  let percent = 0
+  const timer = setInterval(() => {
+    percent += 20
+    onProgress(Math.min(percent, 100))
+    if (percent >= 100) {
+      clearInterval(timer)
+      onSuccess({ url: '' })
+    }
+  }, 300)
+  return () => clearInterval(timer)
+}
+</script>
+
+<template>
+  <nd-upload
+    v-model="fileList"
+    action="https://your-server.example/upload"
+    :headers="{ Authorization: 'Bearer token' }"
+    multiple
+    accept=".jpg,.png,.pdf"
+    :max-size="2"
+    :limit="5"
+    list-type="picture"
+  >
+    <template #tip>单个文件不超过 2MB，最多 5 个</template>
+  </nd-upload>
+
+  <nd-upload v-model="fileList" drag :custom-request="mockRequest">
+    <span>拖拽或点击上传</span>
+  </nd-upload>
+</template>
+```
+
+### Props
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| modelValue | `Array` | `[]` | 文件列表，配合 `v-model` 使用，列表项字段见下方「文件对象」 |
+| action | `String` | `''` | 上传地址，组件不内置任何后端地址 |
+| name | `String` | `'file'` | 上传文件对应的字段名 |
+| method | `String` | `'POST'` | 上传请求方法 |
+| headers | `Object` | `{}` | 上传请求附带的请求头 |
+| data | `Object` | `{}` | 随文件一并提交的表单数据 |
+| withCredentials | `Boolean` | `false` | 上传请求是否携带 cookie |
+| customRequest | `Function` | `null` | 自定义上传实现，签名见下方「customRequest」；传入后不再使用 `action` |
+| autoUpload | `Boolean` | `true` | 选择文件后是否自动上传；为 `false` 时需调用 `submit()` |
+| multiple | `Boolean` | `false` | 是否支持多选 |
+| accept | `String` | `''` | 接受的文件类型，同原生 `input` 的 `accept`（如 `.jpg,.png,image/*`） |
+| maxSize | `Number` | `undefined` | 单个文件大小上限（MB），超出时该文件状态置为 `error` 并触发 `error` |
+| limit | `Number` | `undefined` | 文件数量上限；超出时新文件被拒绝并触发 `exceed`，达到上限后隐藏触发区域 |
+| drag | `Boolean` | `false` | 是否启用拖拽上传（拖拽区域即触发区域） |
+| disabled | `Boolean` | `false` | 是否禁用 |
+| listType | `String` | `'text'` | 列表样式，可选 `text`（文本列表带进度条）/ `picture`（缩略图） |
+| beforeUpload | `Function` | `null` | 上传前校验，参数为原生 `File`；返回 `false` / `Promise<false>` / 抛出异常时该文件被移出列表 |
+| preview | `Boolean` | `true` | `listType` 为 `picture` 时，点击图片缩略图是否打开全屏预览 |
+
+### Events
+
+| 事件 | 回调参数 | 说明 |
+| --- | --- | --- |
+| update:modelValue | `(fileList: Array)` | `v-model` 值更新时触发 |
+| change | `(fileList: Array, file: Object \| undefined)` | 文件被加入 / 移除 / 清空时触发，`file` 为相关文件对象 |
+| progress | `(file: Object, percent: number)` | 上传进度更新时触发 |
+| success | `(file: Object, response: any)` | 上传成功时触发，`response` 为解析后的响应（JSON 自动解析，否则为原始文本） |
+| error | `(file: Object, error: Error)` | 上传失败或文件超出 `maxSize` 时触发 |
+| remove | `(file: Object)` | 文件被移除时触发 |
+| exceed | `(files: File[])` | 选择文件后总数超过 `limit` 时触发，本批文件不会加入列表 |
+| preview | `(file: Object)` | 打开图片预览时触发 |
+| clear | `()` | 调用 `clear()` 清空列表时触发 |
+
+### Slots
+
+| 插槽 | 作用域参数 | 说明 |
+| --- | --- | --- |
+| default | — | 自定义触发区域内容，未传入时显示默认文案 |
+| tip | — | 提示说明，显示在触发区域下方 |
+| file | `{ file, index }` | 自定义文件列表项渲染，替换默认内容 |
+
+### 方法
+
+| 方法 | 参数 | 返回值 | 说明 |
+| --- | --- | --- | --- |
+| openPicker | — | — | 打开文件选择框 |
+| submit | — | — | 上传列表中状态为 `ready` / `error` 的文件（`autoUpload` 为 `false` 时使用，或用于失败重试） |
+| abort | `(file: Object)` | — | 中断指定文件正在进行的上传 |
+| remove | `(file: Object)` | — | 移除指定文件 |
+| clear | — | — | 清空文件列表并中断进行中的上传 |
+
+文件对象字段：
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| uid | `String` | 唯一标识 |
+| name | `String` | 文件名 |
+| size | `Number` | 文件大小（字节） |
+| type | `String` | 文件 MIME 类型 |
+| status | `String` | 状态：`ready` / `uploading` / `success` / `error` |
+| percentage | `Number` | 上传进度（0-100） |
+| url | `String` | 图片文件在本地生成的预览地址（非图片为空串） |
+| raw | `File` | 原生文件对象 |
+| response | `any` | 上传成功后的响应 |
+| error | `String` | 失败原因 |
+
+customRequest 签名：`({ file, onProgress, onSuccess, onError }) => abortFn`。`file` 为原生 `File`；`onProgress(percent)` 更新进度；`onSuccess(response)` 标记成功；`onError(error)` 标记失败；返回值若为函数，则在移除文件或组件卸载时调用以取消上传。
+
+## DatePicker 日期选择器
+
+日期选择器，支持日期、日期时间、月份、年份四种类型；面板传送至 `body` 渲染，自动跟随定位。
+
+```vue
+<script setup>
+import { ref } from 'vue'
+
+const date = ref('')
+const datetime = ref('')
+</script>
+
+<template>
+  <nd-date-picker v-model="date" type="date" clearable />
+  <nd-date-picker v-model="datetime" type="datetime" placeholder="选择日期时间" />
+  <nd-date-picker v-model="date" type="month" />
+  <nd-date-picker v-model="date" type="year" />
+  <nd-date-picker v-model="date" :disabled-date="(d) => d.getDay() === 0" />
+</template>
+```
+
+### Props
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| modelValue | `String` | `''` | 日期字符串，格式由 `format` 决定，配合 `v-model` 使用 |
+| type | `String` | `'date'` | 选择类型，可选 `date` / `datetime` / `month` / `year` |
+| format | `String` | `''` | 值格式；留空时按 `type` 自动取 `YYYY-MM-DD` / `YYYY-MM-DD HH:mm:ss` / `YYYY-MM` / `YYYY` |
+| placeholder | `String` | `'请选择日期'` | 未选择时的占位提示 |
+| disabled | `Boolean` | `false` | 是否禁用 |
+| clearable | `Boolean` | `false` | 是否显示清空按钮（仅在有值且非禁用时显示） |
+| disabledDate | `Function` | `null` | 判断日期是否禁用，参数为 `Date`，返回 `true` 表示不可选（对日期面板生效） |
+| size | `String` | `'md'` | 尺寸，可选 `sm` / `md` / `lg` |
+
+### Events
+
+| 事件 | 回调参数 | 说明 |
+| --- | --- | --- |
+| update:modelValue | `(value: string)` | `v-model` 值更新时触发 |
+| change | `(value: string)` | 选择日期 / 时间或清空导致值变化时触发 |
+| clear | `()` | 点击清空按钮时触发，同时发出值为 `''` 的 `update:modelValue` / `change` |
+| visible-change | `(visible: boolean)` | 面板展开 / 收起时触发 |
+
+其他说明：
+
+- 组件设置了 `inheritAttrs: false`，attrs 透传到根元素。
+- 面板默认展示日视图；点击头部「年份」切换到年视图（十年一组），点击「月份」切换到月视图；`year` / `month` 类型分别以年 / 月视图打开。
+- `date` 类型点击某天即选定并关闭；`datetime` 类型点击某天后再通过时 / 分 / 秒下拉框设置时间，点击「此刻」取当前时间，点击「确定」提交并关闭。
+- 头部「‹ ›」切换月份，「« »」切换年份（年视图下切换十年）。
+- 今天以小圆点标记，非当月日期淡化显示；点击面板外部或按 `ESC` 关闭。
+- 嵌套在 `nd-form-item` 内时，选择后触发 `onFieldChange` / `onFieldBlur`，校验出错时显示错误边框。
+
+## Cascader 级联选择
+
+级联选择器，按列逐级展开选项，支持搜索、单选任意一级、悬停展开；面板传送至 `body` 渲染。
+
+```vue
+<script setup>
+import { ref } from 'vue'
+
+const value = ref([])
+const options = [
+  {
+    value: 'neon',
+    label: '夜之城',
+    children: [
+      { value: 'neon-core', label: '霓虹核心', children: [{ value: 'tower', label: '中枢塔' }] },
+      { value: 'neon-edge', label: '边缘网关' },
+    ],
+  },
+  { value: 'tokyo', label: '新东京', children: [{ value: 'tokyo-1', label: '一区' }] },
+]
+</script>
+
+<template>
+  <nd-cascader v-model="value" :options="options" clearable />
+  <nd-cascader v-model="value" :options="options" expand-trigger="hover" change-on-select />
+  <nd-cascader v-model="value" :options="options" filterable />
+</template>
+```
+
+### Props
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| modelValue | `Array` | `[]` | 选中路径各级的值数组，配合 `v-model` 使用 |
+| options | `Array` | `[]` | 选项数组，字段见下方「options 字段」 |
+| props | `Object` | `{ value: 'value', label: 'label', children: 'children', disabled: 'disabled' }` | 字段映射 |
+| placeholder | `String` | `'请选择'` | 未选中时的占位提示 |
+| disabled | `Boolean` | `false` | 是否禁用；禁用时若面板已展开会自动收起 |
+| clearable | `Boolean` | `false` | 是否显示清空按钮（仅在有选中值且非禁用时显示） |
+| filterable | `Boolean` | `false` | 是否可搜索：面板顶部显示输入框，按完整路径的 `label` 做不区分大小写的包含匹配，结果最多显示 50 条（仅匹配末级选项） |
+| expandTrigger | `String` | `'click'` | 次级菜单展开方式，可选 `click` / `hover` |
+| showAllLevels | `Boolean` | `true` | 输入框是否显示完整路径；为 `false` 时仅显示最后一级 |
+| separator | `String` | `' / '` | 路径分隔符 |
+| changeOnSelect | `Boolean` | `false` | 选中任意一级选项即触发值更新（无需选到末级） |
+| size | `String` | `'md'` | 尺寸，可选 `sm` / `md` / `lg` |
+
+### Events
+
+| 事件 | 回调参数 | 说明 |
+| --- | --- | --- |
+| update:modelValue | `(value: Array)` | `v-model` 值更新时触发 |
+| change | `(value: Array, nodes: Array)` | 选中末级选项、`changeOnSelect` 下选中任意一级或清空时触发，`nodes` 为路径上各级选项对象 |
+| clear | `()` | 点击清空按钮时触发；清空后值为 `[]` |
+| visible-change | `(visible: boolean)` | 面板展开 / 收起时触发 |
+
+### options 字段
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| value | `String \| Number` | 选项值 |
+| label | `String` | 选项显示文本，也作为 `filterable` 的匹配依据 |
+| children | `Array` | 子级选项，为空数组或不存在时视为末级选项 |
+| disabled | `Boolean` | 是否禁用该选项（禁用项不可选、不可展开） |
+
+其他说明：
+
+- 组件设置了 `inheritAttrs: false`，attrs 透传到根元素。
+- 点击面板外部或按 `ESC` 关闭；选择末级选项后自动关闭。
+- 嵌套在 `nd-form-item` 内时自动联动校验，校验出错时显示错误边框。
+
+## Tree 树形控件
+
+树形控件，支持展开 / 折叠、手风琴模式、复选框级联勾选、自定义节点内容。
+
+```vue
+<script setup>
+import { ref } from 'vue'
+
+const checked = ref([])
+const data = [
+  {
+    key: 'nodes',
+    label: '节点管理',
+    children: [
+      { key: 'nodes-list', label: '节点列表' },
+      { key: 'nodes-map', label: '拓扑视图', disabled: true },
+    ],
+  },
+  { key: 'settings', label: '系统设置' },
+]
+</script>
+
+<template>
+  <nd-tree
+    v-model="checked"
+    :data="data"
+    show-checkbox
+    default-expand-all
+    @node-click="(d) => console.log(d)"
+  />
+</template>
+```
+
+### Props
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| data | `Array` | `[]` | 树数据，节点字段由 `props` 映射 |
+| modelValue | `Array` | `[]` | 勾选的节点 key 数组（`show-checkbox` 时配合 `v-model` 使用） |
+| props | `Object` | `{ key: 'key', label: 'label', children: 'children', disabled: 'disabled' }` | 字段映射 |
+| showCheckbox | `Boolean` | `false` | 是否显示复选框 |
+| defaultExpandedKeys | `Array` | `[]` | 初始展开的节点 key |
+| defaultExpandAll | `Boolean` | `false` | 初始展开全部父节点；数据变化时重新展开全部 |
+| expandOnClickNode | `Boolean` | `true` | 点击节点内容时是否展开 / 折叠 |
+| accordion | `Boolean` | `false` | 手风琴模式：同级节点同一时间只展开一个 |
+| disabled | `Boolean` | `false` | 是否禁用整棵树（父节点禁用时其子节点一并禁用） |
+
+### Events
+
+| 事件 | 回调参数 | 说明 |
+| --- | --- | --- |
+| update:modelValue | `(keys: Array)` | `v-model` 值更新时触发 |
+| change | `(keys: Array)` | 勾选状态变化时触发，`keys` 为全部勾选的节点 key（含子节点全部勾选的父节点） |
+| check | `(node: Object)` | 点击复选框时触发，参数为该节点原始数据 |
+| node-click | `(node: Object)` | 点击节点时触发，参数为节点原始数据 |
+| node-expand | `(node: Object)` | 节点展开时触发 |
+| node-collapse | `(node: Object)` | 节点折叠时触发 |
+
+### Slots
+
+| 插槽 | 作用域参数 | 说明 |
+| --- | --- | --- |
+| default | `{ node, data }` | 自定义节点内容；`node` 为内部节点对象（含 `key` / `label` / `level` 等），`data` 为节点原始数据 |
+
+### 方法
+
+| 方法 | 参数 | 返回值 | 说明 |
+| --- | --- | --- | --- |
+| expandAll | — | — | 展开全部父节点 |
+| collapseAll | — | — | 折叠全部节点 |
+| getCheckedNodes | — | `Array` | 返回全部勾选节点的原始数据 |
+
+其他说明：
+
+- 勾选父节点会级联勾选全部子孙节点，勾选子节点后父节点按子节点状态显示为勾选或半选。
+- 被点击过的节点以高亮样式标记为当前节点。
+
+## ColorPicker 颜色选择器
+
+颜色选择器，提供饱和度 / 明度面板、色相条、透明度条、十六进制输入与预设颜色。
+
+```vue
+<script setup>
+import { ref } from 'vue'
+
+const color = ref('#00f0ff')
+</script>
+
+<template>
+  <nd-color-picker v-model="color" />
+  <nd-color-picker v-model="color" show-alpha :predefine="['#00f0ff', '#ff2bd6', 'rgba(0, 240, 255, 0.5)']" />
+</template>
+```
+
+### Props
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| modelValue | `String` | `''` | 颜色字符串，配合 `v-model` 使用；支持 `#rgb` / `#rrggbb` / `#rrggbbaa` / `rgb()` / `rgba()` |
+| disabled | `Boolean` | `false` | 是否禁用；禁用时若面板已展开会自动收起 |
+| showAlpha | `Boolean` | `false` | 是否显示并支持透明度通道 |
+| predefine | `Array` | `[]` | 预设颜色数组 |
+| placeholder | `String` | `'请选择颜色'` | 未选择时的占位提示 |
+| size | `String` | `'md'` | 尺寸，可选 `sm` / `md` / `lg` |
+
+### Events
+
+| 事件 | 回调参数 | 说明 |
+| --- | --- | --- |
+| update:modelValue | `(value: string)` | 点击「确定」或清空时触发 |
+| change | `(value: string)` | 与 `update:modelValue` 同步触发 |
+| clear | `()` | 点击「清空」时触发，同时发出值为 `''` 的 `update:modelValue` / `change` |
+| visible-change | `(visible: boolean)` | 面板展开 / 收起时触发 |
+
+其他说明：
+
+- 组件设置了 `inheritAttrs: false`，attrs 透传到根元素。
+- 面板内的调整仅在点击「确定」后才更新 `v-model`；点击面板外部或按 `ESC` 关闭而不保存。
+- 输出格式：透明度为 100% 或未开启 `showAlpha` 时输出 `#rrggbb`，否则输出 `rgba(r, g, b, a)`。
+- 点击预设色仅更新面板内的当前颜色，仍需点击「确定」生效。
+- 嵌套在 `nd-form-item` 内时自动联动校验，校验出错时显示错误边框。
+
+## Rate 评分
+
+评分组件，支持半星、只读、键盘操作与自定义文案。
+
+```vue
+<script setup>
+import { ref } from 'vue'
+
+const value = ref(3.5)
+</script>
+
+<template>
+  <nd-rate v-model="value" allow-half show-text />
+  <nd-rate v-model="value" :max="10" clearable :texts="['很差', '一般', '不错', '很好', '极好']" />
+  <nd-rate :model-value="4" readonly />
+</template>
+```
+
+### Props
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| modelValue | `Number` | `0` | 评分值，配合 `v-model` 使用；`allowHalf` 时可为 `.5` 的倍数 |
+| max | `Number` | `5` | 最大分值（图标数量） |
+| disabled | `Boolean` | `false` | 是否禁用 |
+| readonly | `Boolean` | `false` | 是否只读（显示但不可修改） |
+| allowHalf | `Boolean` | `false` | 是否允许半选：点击图标左半侧为半分 |
+| clearable | `Boolean` | `false` | 再次点击当前分值时重置为 0 |
+| showText | `Boolean` | `false` | 是否显示当前分值文案 |
+| texts | `Array` | `[]` | 各分值对应文案，索引为「分值 - 1」；未定义时显示 `当前值 / 最大值` |
+| character | `String` | `'★'` | 评分图标 |
+
+### Events
+
+| 事件 | 回调参数 | 说明 |
+| --- | --- | --- |
+| update:modelValue | `(value: number)` | `v-model` 值更新时触发 |
+| change | `(value: number)` | 点击或键盘操作导致分值变化时触发 |
+
+其他说明：
+
+- 聚焦后可用 `ArrowRight` / `ArrowUp` 增加一分，`ArrowLeft` / `ArrowDown` 减少一分（`allowHalf` 时步长为 0.5）。
+- 嵌套在 `nd-form-item` 内时自动联动校验，校验出错时已选图标显示为红色。
+

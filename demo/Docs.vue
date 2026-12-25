@@ -112,7 +112,60 @@ const demo = reactive({
   page: 2,
   stepActive: 1,
   menuActive: 'deck',
+  date: '2026-12-25',
+  datetime: '',
+  cascader: ['neon', 'neon-core'],
+  treeChecked: ['nodes-list'],
+  color: '#00f0ff',
+  rate: 3.5,
+  slide: 0,
+  uploadFiles: [],
+  uploadPics: [],
 })
+
+const cascaderOptions = [
+  {
+    value: 'neon',
+    label: '夜之城',
+    children: [
+      { value: 'neon-core', label: '霓虹核心', children: [{ value: 'tower', label: '中枢塔' }] },
+      { value: 'neon-edge', label: '边缘网关' },
+    ],
+  },
+  { value: 'tokyo', label: '新东京', children: [{ value: 'tokyo-1', label: '一区' }] },
+]
+
+const treeData = [
+  {
+    key: 'nodes',
+    label: '节点管理',
+    children: [
+      { key: 'nodes-list', label: '节点列表' },
+      { key: 'nodes-map', label: '拓扑视图' },
+    ],
+  },
+  { key: 'settings', label: '系统设置', children: [{ key: 'settings-net', label: '网络配置' }] },
+]
+
+/* 模拟上传：仅用于演示进度，不请求任何服务器 */
+function mockUpload({ onProgress, onSuccess }) {
+  let percent = 0
+  const timer = setInterval(() => {
+    percent = Math.min(percent + 20, 100)
+    onProgress(percent)
+    if (percent >= 100) {
+      clearInterval(timer)
+      onSuccess({ url: '' })
+    }
+  }, 260)
+  return () => clearInterval(timer)
+}
+
+const slide = (c1, c2) =>
+  `data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="640" height="360" fill="url(#g)"/></svg>`,
+  )}`
+const slides = [slide('#0a1020', '#00f0ff'), slide('#0a1020', '#ff2bd6'), slide('#0a1020', '#8b5cff')]
 
 const selectOptions = [
   { label: 'NODE-01 / 核心节点', value: 'node-01' },
@@ -369,6 +422,56 @@ const stepsItems = [
             </div>
           </template>
 
+          <!-- Upload -->
+          <template v-else-if="active.key === 'upload'">
+            <div class="demo-col" style="width: 100%; max-width: 460px">
+              <nd-upload v-model="demo.uploadFiles" drag multiple :max-size="2" :limit="5" :custom-request="mockUpload">
+                <template #tip>单个文件不超过 2MB，最多 5 个（演示为模拟上传，不请求服务器）</template>
+              </nd-upload>
+              <nd-upload v-model="demo.uploadPics" accept="image/*" list-type="picture" multiple :limit="3" :custom-request="mockUpload" />
+            </div>
+          </template>
+
+          <!-- DatePicker -->
+          <template v-else-if="active.key === 'datepicker'">
+            <div class="demo-row" style="width: 100%; max-width: 560px">
+              <nd-date-picker v-model="demo.date" clearable />
+              <nd-date-picker v-model="demo.datetime" type="datetime" placeholder="选择日期时间" />
+            </div>
+          </template>
+
+          <!-- Cascader -->
+          <template v-else-if="active.key === 'cascader'">
+            <div class="demo-row" style="width: 100%; max-width: 560px">
+              <nd-cascader v-model="demo.cascader" :options="cascaderOptions" clearable />
+              <nd-cascader v-model="demo.cascader" :options="cascaderOptions" filterable />
+            </div>
+          </template>
+
+          <!-- Tree -->
+          <template v-else-if="active.key === 'tree'">
+            <div style="width: 100%; max-width: 420px">
+              <nd-tree v-model="demo.treeChecked" :data="treeData" show-checkbox default-expand-all />
+            </div>
+          </template>
+
+          <!-- ColorPicker -->
+          <template v-else-if="active.key === 'colorpicker'">
+            <div class="demo-row" style="width: 100%; max-width: 560px">
+              <nd-color-picker v-model="demo.color" />
+              <nd-color-picker v-model="demo.color" show-alpha :predefine="['#00f0ff', '#ff2bd6', '#b6ff3c', '#ffb020']" />
+            </div>
+          </template>
+
+          <!-- Rate -->
+          <template v-else-if="active.key === 'rate'">
+            <div class="demo-col">
+              <nd-rate v-model="demo.rate" allow-half show-text />
+              <nd-rate v-model="demo.rate" :max="10" clearable />
+              <nd-rate :model-value="4" readonly />
+            </div>
+          </template>
+
           <!-- Form -->
           <template v-else-if="active.key === 'form'">
             <nd-form ref="formRef" :model="form" :rules="rules" label-width="92px">
@@ -575,6 +678,25 @@ const stepsItems = [
               <span class="text-dim">上方内容区域</span>
               <nd-divider content="SYNC" />
               <span class="text-dim">下方内容区域</span>
+            </div>
+          </template>
+
+          <!-- Carousel -->
+          <template v-else-if="['carousel', 'carouselitem'].includes(active.key)">
+            <div style="width: 100%; max-width: 520px">
+              <nd-carousel v-model="demo.slide" height="200px" indicator-position="outside">
+                <nd-carousel-item v-for="(s, i) in slides" :key="i">
+                  <img :src="s" alt="" style="width: 100%; height: 100%; object-fit: cover" />
+                </nd-carousel-item>
+              </nd-carousel>
+            </div>
+          </template>
+
+          <!-- Image -->
+          <template v-else-if="active.key === 'image'">
+            <div class="demo-row">
+              <nd-image v-for="(s, i) in slides" :key="i" :src="s" alt="slide" :width="120" :height="90" :preview-src-list="slides" />
+              <nd-image src="/broken-image.png" alt="broken" :width="120" :height="90" />
             </div>
           </template>
 

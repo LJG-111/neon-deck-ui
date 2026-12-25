@@ -16,7 +16,7 @@
 ## 特性
 
 - **赛博终端视觉**：`--nd-cyan` / `--nd-magenta` 霓虹双主色 + 切角 + 扫描线 + 终端标题栏，一眼可辨
-- **37 个组件 + Message 服务**：覆盖录入、展示、反馈、浮层、导航全场景
+- **46 个组件 + Message 服务**：覆盖录入、展示、反馈、浮层、导航全场景，含上传、日期选择、级联选择、树形控件、颜色选择、评分、轮播图与图片
 - **CSS 变量驱动**：所有颜色、字体、尺寸、层级均可通过覆盖 `:root` 令牌重定义
 - **开箱即用**：`app.use(NeonDeckUI)` 全量注册，或按需具名导入（支持 tree-shaking）
 - **零外部依赖**：仅 `vue` 作为 peerDependency
@@ -68,8 +68,8 @@ import 'neon-deck-ui/style.css'
 
 | 分类 | 组件 |
 | --- | --- |
-| 基础 | `Button` `Input` `InputNumber` `Select` `Checkbox` `CheckboxGroup` `Radio` `RadioGroup` `Switch` `Slider` `Form` `FormItem` |
-| 展示 | `Tag` `Badge` `Avatar` `Card` `Table` `Progress` `Timeline` `Collapse` `CollapseItem` `Tabs` `TabPane` `Empty` `Skeleton` `Divider` |
+| 基础 | `Button` `Input` `InputNumber` `Select` `Checkbox` `CheckboxGroup` `Radio` `RadioGroup` `Switch` `Slider` `Form` `FormItem` `Upload` `DatePicker` `Cascader` `Tree` `ColorPicker` `Rate` |
+| 展示 | `Tag` `Badge` `Avatar` `Card` `Table` `Progress` `Timeline` `Collapse` `CollapseItem` `Tabs` `TabPane` `Empty` `Skeleton` `Divider` `Carousel` `CarouselItem` `Image` |
 | 反馈与浮层 | `Alert` `Modal` `Drawer` `Tooltip` `Popover` `Dropdown` `Loading` `message` |
 | 导航 | `Menu` `Pagination` `Steps` `Breadcrumb` |
 
@@ -79,8 +79,8 @@ import 'neon-deck-ui/style.css'
 
 | 分类 | 组件 | 文档 |
 | --- | --- | --- |
-| 基础录入 | Button / Input / InputNumber / Select / Checkbox / CheckboxGroup / Radio / RadioGroup / Switch / Slider / Form / FormItem | [docs/api-base.md](docs/api-base.md) |
-| 展示 | Tag / Badge / Avatar / Card / Table / Progress / Timeline / Collapse / CollapseItem / Tabs / TabPane / Empty / Skeleton / Divider | [docs/api-display.md](docs/api-display.md) |
+| 基础录入 | Button / Input / InputNumber / Select / Checkbox / CheckboxGroup / Radio / RadioGroup / Switch / Slider / Form / FormItem / Upload / DatePicker / Cascader / Tree / ColorPicker / Rate | [docs/api-base.md](docs/api-base.md) |
+| 展示 | Tag / Badge / Avatar / Card / Table / Progress / Timeline / Collapse / CollapseItem / Tabs / TabPane / Empty / Skeleton / Divider / Carousel / CarouselItem / Image | [docs/api-display.md](docs/api-display.md) |
 | 反馈与浮层 | Alert / Modal / Drawer / Loading / Tooltip / Popover / Dropdown / message | [docs/api-feedback.md](docs/api-feedback.md) |
 | 导航 | Menu / Pagination / Steps / Breadcrumb | [docs/api-navigation.md](docs/api-navigation.md) |
 

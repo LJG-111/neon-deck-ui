@@ -28,6 +28,57 @@ const checks = ref(['proxy'])
 const radio = ref('auto')
 const sw = ref(true)
 const slider = ref(64)
+const date = ref('2026-12-25')
+const cascader = ref(['neon', 'neon-core'])
+const treeChecked = ref(['nodes-list'])
+const color = ref('#00f0ff')
+const rate = ref(3.5)
+const slide = ref(0)
+const uploadFiles = ref([])
+const uploadPics = ref([])
+
+const cascaderOptions = [
+  {
+    value: 'neon',
+    label: '夜之城',
+    children: [
+      { value: 'neon-core', label: '霓虹核心', children: [{ value: 'tower', label: '中枢塔' }] },
+      { value: 'neon-edge', label: '边缘网关' },
+    ],
+  },
+  { value: 'tokyo', label: '新东京', children: [{ value: 'tokyo-1', label: '一区' }] },
+]
+const treeData = [
+  {
+    key: 'nodes',
+    label: '节点管理',
+    children: [
+      { key: 'nodes-list', label: '节点列表' },
+      { key: 'nodes-map', label: '拓扑视图' },
+    ],
+  },
+  { key: 'settings', label: '系统设置' },
+]
+
+/* 模拟上传：仅用于演示进度，不请求任何服务器 */
+function mockUpload({ onProgress, onSuccess }) {
+  let percent = 0
+  const timer = setInterval(() => {
+    percent = Math.min(percent + 20, 100)
+    onProgress(percent)
+    if (percent >= 100) {
+      clearInterval(timer)
+      onSuccess({ url: '' })
+    }
+  }, 260)
+  return () => clearInterval(timer)
+}
+
+const makeSlide = (c1, c2) =>
+  `data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="640" height="360" fill="url(#g)"/></svg>`,
+  )}`
+const slides = [makeSlide('#0a1020', '#00f0ff'), makeSlide('#0a1020', '#ff2bd6'), makeSlide('#0a1020', '#8b5cff')]
 
 const formRef = ref(null)
 const form = reactive({ username: '', email: '', password: '' })
@@ -813,12 +864,75 @@ function onMenuSelect(key) {
       </div>
     </div>
   </section>
+
+  <!-- 10 Data Entry Extensions / Media -->
+  <section class="section">
+    <div class="section__head">
+      <span class="section__index">10</span>
+      <h2 class="section__title">Data Entry & Media 数据录入与媒体</h2>
+      <span class="section__hint">UPLOAD / DATE PICKER / CASCADER / TREE / COLOR / RATE / CAROUSEL / IMAGE</span>
+    </div>
+    <div class="grid-2">
+      <div class="stack">
+        <div class="field-label">Upload / drag &amp; picture list（模拟上传，不请求服务器）</div>
+        <nd-upload v-model="uploadFiles" drag multiple :max-size="2" :limit="5" :custom-request="mockUpload" />
+        <nd-upload v-model="uploadPics" accept="image/*" list-type="picture" multiple :limit="3" :custom-request="mockUpload" />
+
+        <div class="field-label">DatePicker / date &amp; datetime</div>
+        <div class="row">
+          <nd-date-picker v-model="date" clearable />
+          <nd-date-picker type="datetime" placeholder="选择日期时间" />
+        </div>
+
+        <div class="field-label">Cascader / filterable</div>
+        <div class="row">
+          <nd-cascader v-model="cascader" :options="cascaderOptions" clearable />
+          <nd-cascader v-model="cascader" :options="cascaderOptions" filterable />
+        </div>
+
+        <div class="field-label">ColorPicker / Rate</div>
+        <div class="row">
+          <nd-color-picker v-model="color" />
+          <nd-color-picker v-model="color" show-alpha :predefine="['#00f0ff', '#ff2bd6', '#b6ff3c']" />
+        </div>
+        <nd-rate v-model="rate" allow-half show-text />
+      </div>
+
+      <div class="stack">
+        <div class="field-label">Tree / show-checkbox</div>
+        <div class="panel" style="padding: 8px">
+          <nd-tree v-model="treeChecked" :data="treeData" show-checkbox default-expand-all />
+        </div>
+
+        <div class="field-label">Carousel / autoplay</div>
+        <nd-carousel v-model="slide" height="220px" indicator-position="outside">
+          <nd-carousel-item v-for="(s, i) in slides" :key="i">
+            <img :src="s" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block" />
+          </nd-carousel-item>
+        </nd-carousel>
+
+        <div class="field-label">Image / click to preview</div>
+        <div class="row">
+          <nd-image
+            v-for="(s, i) in slides"
+            :key="i"
+            :src="s"
+            alt="slide"
+            :width="120"
+            :height="90"
+            :preview-src-list="slides"
+          />
+          <nd-image src="/broken-image.png" alt="broken" :width="120" :height="90" />
+        </div>
+      </div>
+    </div>
+  </section>
   </template>
 
   <Docs v-else />
 
   <footer class="footer">
-    <span>NEON DECK UI // BUILD 0.1.0 // VUE 3 + VITE</span>
+    <span>NEON DECK UI // BUILD 0.1.1 // VUE 3 + VITE</span>
     <span>NPM INSTALL NEON-DECK-UI</span>
   </footer>
 

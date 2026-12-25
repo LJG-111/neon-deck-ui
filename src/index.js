@@ -37,6 +37,15 @@ import NdMenu from './components/menu/Menu.vue'
 import NdPagination from './components/pagination/Pagination.vue'
 import NdSteps from './components/steps/Steps.vue'
 import NdBreadcrumb from './components/breadcrumb/Breadcrumb.vue'
+import NdUpload from './components/upload/Upload.vue'
+import NdDatePicker from './components/date-picker/DatePicker.vue'
+import NdTree from './components/tree/Tree.vue'
+import NdCascader from './components/cascader/Cascader.vue'
+import NdColorPicker from './components/color-picker/ColorPicker.vue'
+import NdRate from './components/rate/Rate.vue'
+import NdCarousel from './components/carousel/Carousel.vue'
+import NdCarouselItem from './components/carousel/CarouselItem.vue'
+import NdImage from './components/image/Image.vue'
 import { message } from './components/message/index.js'
 
 const components = [
@@ -77,6 +86,15 @@ const components = [
   NdPagination,
   NdSteps,
   NdBreadcrumb,
+  NdUpload,
+  NdDatePicker,
+  NdTree,
+  NdCascader,
+  NdColorPicker,
+  NdRate,
+  NdCarousel,
+  NdCarouselItem,
+  NdImage,
 ]
 
 const install = (app) => {
@@ -86,7 +104,7 @@ const install = (app) => {
   app.config.globalProperties.$message = message
 }
 
-const NeonDeckUI = { install, version: '0.1.0' }
+const NeonDeckUI = { install, version: '0.1.1' }
 
 export {
   NdButton,
@@ -126,6 +144,15 @@ export {
   NdPagination,
   NdSteps,
   NdBreadcrumb,
+  NdUpload,
+  NdDatePicker,
+  NdTree,
+  NdCascader,
+  NdColorPicker,
+  NdRate,
+  NdCarousel,
+  NdCarouselItem,
+  NdImage,
   message,
   install,
 }
