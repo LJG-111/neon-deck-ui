@@ -282,7 +282,7 @@ function onMenuSelect(key) {
       <nd-tag type="cyan" effect="solid">VUE 3</nd-tag>
       <nd-tag type="magenta" effect="outline">CYBERPUNK</nd-tag>
       <nd-tag type="lime">NPM READY</nd-tag>
-      <nd-tag type="amber" effect="outline">v0.1.2</nd-tag>
+      <nd-tag type="amber" effect="outline">v0.1.3</nd-tag>
     </div>
   </header>
 
@@ -958,7 +958,7 @@ function onMenuSelect(key) {
   <Docs v-else />
 
   <footer class="footer">
-    <span>NEON DECK UI // BUILD 0.1.2 // VUE 3 + VITE</span>
+    <span>NEON DECK UI // BUILD 0.1.3 // VUE 3 + VITE</span>
     <span>NPM INSTALL NEON-DECK-UI</span>
   </footer>
 

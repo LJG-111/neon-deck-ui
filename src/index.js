@@ -106,7 +106,7 @@ const install = (app) => {
   app.config.globalProperties.$message = message
 }
 
-const NeonDeckUI = { install, version: '0.1.2' }
+const NeonDeckUI = { install, version: '0.1.3' }
 
 export {
   NdButton,

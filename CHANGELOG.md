@@ -2,6 +2,13 @@
 
 本文件记录 neon-deck-ui 每个版本的改动，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.3] - 2026-12-29
+
+### 其他
+
+- 没有组件改动，组件内容与 0.1.2 相同。
+- `CHANGELOG.md` 随 npm 包一起发布，包含 0.1.0 至 0.1.3 的版本记录。
+
 ## [0.1.2] - 2026-12-29
 
 ### 新增
@@ -44,6 +51,7 @@
 
 - 添加 MIT `LICENSE`、README 徽章，以及 GitHub Pages 演示站部署和按标签创建 Release 的工作流。
 
+[0.1.3]: https://github.com/LJG-111/neon-deck-ui/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/LJG-111/neon-deck-ui/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/LJG-111/neon-deck-ui/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/LJG-111/neon-deck-ui/releases/tag/v0.1.0
