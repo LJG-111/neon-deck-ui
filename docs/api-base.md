@@ -720,6 +720,12 @@ import { ref } from 'vue'
 
 const date = ref('')
 const datetime = ref('')
+// 自定义快捷选项：value 可为 Date、时间戳、符合 format 的字符串，或返回它们的函数
+const shortcuts = [
+  { label: '今天', value: () => new Date() },
+  { label: '一周前', value: () => { const d = new Date(); d.setDate(d.getDate() - 7); return d } },
+  { label: '固定日期', value: '2026-01-01' },
+]
 </script>
 
 <template>
@@ -728,6 +734,7 @@ const datetime = ref('')
   <nd-date-picker v-model="date" type="month" />
   <nd-date-picker v-model="date" type="year" />
   <nd-date-picker v-model="date" :disabled-date="(d) => d.getDay() === 0" />
+  <nd-date-picker v-model="date" :shortcuts="shortcuts" />
 </template>
 ```
 
@@ -742,6 +749,7 @@ const datetime = ref('')
 | disabled | `Boolean` | `false` | 是否禁用 |
 | clearable | `Boolean` | `false` | 是否显示清空按钮（仅在有值且非禁用时显示） |
 | disabledDate | `Function` | `null` | 判断日期是否禁用，参数为 `Date`，返回 `true` 表示不可选（对日期面板生效） |
+| shortcuts | `Array` | `null` | 快捷选项列表，每项 `{ label, value }`；`value` 可为 `Date`、时间戳、符合 `format` 的字符串或返回它们的函数；不传时使用内置默认项，传 `[]` 隐藏 |
 | size | `String` | `'md'` | 尺寸，可选 `sm` / `md` / `lg` |
 
 ### Events
@@ -760,6 +768,7 @@ const datetime = ref('')
 - `date` 类型点击某天即选定并关闭；`datetime` 类型点击某天后再通过时 / 分 / 秒下拉框设置时间，点击「此刻」取当前时间，点击「确定」提交并关闭。
 - 头部「‹ ›」切换月份，「« »」切换年份（年视图下切换十年）。
 - 今天以小圆点标记，非当月日期淡化显示；点击面板外部或按 `ESC` 关闭。
+- 面板左侧默认展示快捷选项（`date`：今天 / 昨天 / 7 天前；`datetime`：此刻 / 1 小时前 / 今天 0 点 / 昨天 0 点；`month`：本月 / 上月；`year`：今年 / 去年）；传入 `shortcuts` 可自定义，传 `[]` 隐藏；点击后直接写入值并关闭面板，项支持 `disabled: true` 禁用，且若命中 `disabledDate` 则忽略。
 - 嵌套在 `nd-form-item` 内时，选择后触发 `onFieldChange` / `onFieldBlur`，校验出错时显示错误边框。
 
 ## Cascader 级联选择

@@ -1,4 +1,6 @@
 <script setup>
+import NdIcon from '../icon/Icon.vue'
+
 defineOptions({ name: 'NdTag' })
 
 defineProps({
@@ -28,9 +30,7 @@ const emit = defineEmits(['close'])
       aria-label="close"
       @click.stop="emit('close', $event)"
     >
-      <svg viewBox="0 0 12 12" width="8" height="8" aria-hidden="true">
-        <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="2" fill="none" />
-      </svg>
+      <nd-icon name="close" :size="10" />
     </button>
   </span>
 </template>

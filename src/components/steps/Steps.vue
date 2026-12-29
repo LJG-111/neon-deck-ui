@@ -1,4 +1,6 @@
 <script setup>
+import NdIcon from '../icon/Icon.vue'
+
 defineOptions({ name: 'NdSteps' })
 
 const props = defineProps({
@@ -27,21 +29,11 @@ function stateOf(i) {
     >
       <div class="nd-step__head">
         <span class="nd-step__node">
-          <svg
+          <nd-icon
             v-if="stateOf(i) === 'finish'"
-            viewBox="0 0 12 10"
-            width="10"
-            height="8"
-            aria-hidden="true"
-          >
-            <path
-              d="M1 5l3.2 3.2L11 1.4"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="square"
-            />
-          </svg>
+            name="check"
+            :size="13"
+          />
           <template v-else-if="stateOf(i) === 'error'">!</template>
           <template v-else>{{ i + 1 }}</template>
         </span>

@@ -13,6 +13,7 @@ import {
   useClickOutside,
   useEscape,
 } from '../../utils'
+import NdIcon from '../icon/Icon.vue'
 
 defineOptions({ name: 'NdCascader', inheritAttrs: false })
 
@@ -227,13 +228,14 @@ onBeforeUnmount(() => syncScroll(false))
       class="nd-cascader__clear"
       @click.stop="clear"
     >
-      <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
-        <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" fill="none" />
-      </svg>
+      <nd-icon name="close" :size="12" />
     </span>
-    <svg class="nd-cascader__arrow" :class="{ 'is-open': open }" viewBox="0 0 12 8" width="11" height="8" aria-hidden="true">
-      <path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.6" fill="none" />
-    </svg>
+    <nd-icon
+      class="nd-cascader__arrow"
+      :class="{ 'is-open': open }"
+      name="chevron-down"
+      :size="12"
+    />
   </div>
 
   <Teleport to="body">
@@ -276,7 +278,12 @@ onBeforeUnmount(() => syncScroll(false))
               @mouseenter="onOptionEnter(opt, level)"
             >
               <span class="nd-cascader__option-label">{{ opt[map.label] }}</span>
-              <span v-if="Array.isArray(opt[map.children]) && opt[map.children].length" class="nd-cascader__option-arrow">›</span>
+              <span
+                v-if="Array.isArray(opt[map.children]) && opt[map.children].length"
+                class="nd-cascader__option-arrow"
+              >
+                <nd-icon name="chevron-right" :size="12" />
+              </span>
             </div>
             <div v-if="!col.length" class="nd-cascader__empty">// EMPTY</div>
           </div>
@@ -442,8 +449,9 @@ onBeforeUnmount(() => syncScroll(false))
   flex: 1;
 }
 .nd-cascader__option-arrow {
+  display: inline-flex;
+  align-items: center;
   color: var(--nd-text-3);
-  font-size: 14px;
 }
 .nd-cascader__empty {
   padding: 10px 8px;

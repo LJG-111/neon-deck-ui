@@ -14,6 +14,7 @@ import {
   useClickOutside,
   useEscape,
 } from '../../utils'
+import NdIcon from '../icon/Icon.vue'
 
 defineOptions({ name: 'NdDatePicker', inheritAttrs: false })
 
@@ -37,6 +38,11 @@ const props = defineProps({
   clearable: Boolean,
   /** 判断日期是否禁用，返回 true 表示不可选（仅对日期面板生效） */
   disabledDate: { type: Function, default: null },
+  /**
+   * 快捷选项，不传时使用内置默认项，传 [] 可隐藏
+   * 每项 { label, value }，value 可为 Date / 时间戳 / 符合 format 的字符串 / 返回它们的函数
+   */
+  shortcuts: { type: Array, default: null },
   /** sm | md | lg */
   size: { type: String, default: 'md' },
 })
@@ -61,6 +67,51 @@ const panelStyle = ref({
 const isError = computed(() => formItem?.validateState?.value === 'error')
 const fmt = computed(() => props.format || FORMAT_MAP[props.type] || 'YYYY-MM-DD')
 const isDateTime = computed(() => props.type === 'datetime')
+
+const defaultShortcuts = computed(() => {
+  const startOfDay = (offset = 0) => {
+    const d = new Date()
+    d.setDate(d.getDate() + offset)
+    d.setHours(0, 0, 0, 0)
+    return d
+  }
+  if (props.type === 'datetime') {
+    return [
+      { label: '此刻', value: () => new Date() },
+      { label: '1 小时前', value: () => new Date(Date.now() - 3600 * 1000) },
+      { label: '今天 0 点', value: () => startOfDay(0) },
+      { label: '昨天 0 点', value: () => startOfDay(-1) },
+    ]
+  }
+  if (props.type === 'month') {
+    const monthStart = (offset) => {
+      const d = new Date()
+      d.setDate(1)
+      d.setMonth(d.getMonth() + offset)
+      d.setHours(0, 0, 0, 0)
+      return d
+    }
+    return [
+      { label: '本月', value: () => monthStart(0) },
+      { label: '上月', value: () => monthStart(-1) },
+    ]
+  }
+  if (props.type === 'year') {
+    return [
+      { label: '今年', value: () => new Date(new Date().getFullYear(), 0, 1) },
+      { label: '去年', value: () => new Date(new Date().getFullYear() - 1, 0, 1) },
+    ]
+  }
+  return [
+    { label: '今天', value: () => new Date() },
+    { label: '昨天', value: () => startOfDay(-1) },
+    { label: '7 天前', value: () => startOfDay(-7) },
+  ]
+})
+
+const visibleShortcuts = computed(() =>
+  props.shortcuts === null ? defaultShortcuts.value : props.shortcuts,
+)
 
 const pad = (n) => String(n).padStart(2, '0')
 
@@ -240,6 +291,31 @@ function clear() {
   formItem?.onFieldChange?.()
 }
 
+function resolveShortcut(item) {
+  const raw = typeof item?.value === 'function' ? item.value() : item?.value
+  if (raw instanceof Date && !Number.isNaN(raw.getTime())) {
+    return { date: raw, text: formatDate(raw, fmt.value) }
+  }
+  if (typeof raw === 'number' && !Number.isNaN(raw)) {
+    const d = new Date(raw)
+    return { date: d, text: formatDate(d, fmt.value) }
+  }
+  if (typeof raw === 'string') {
+    const d = parseDate(raw)
+    return d ? { date: d, text: formatDate(d, fmt.value) } : { date: null, text: raw }
+  }
+  return { date: null, text: '' }
+}
+
+function pickShortcut(item) {
+  if (item?.disabled) return
+  const { date, text } = resolveShortcut(item)
+  if (text === '') return
+  if (date && props.disabledDate && props.disabledDate(date) === true) return
+  emitValue(text)
+  closePanel()
+}
+
 const hourOptions = Array.from({ length: 24 }, (_, i) => i)
 const secondOptions = Array.from({ length: 60 }, (_, i) => i)
 
@@ -275,18 +351,9 @@ onBeforeUnmount(() => syncScroll(false))
       class="nd-date-picker__clear"
       @click.stop="clear"
     >
-      <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
-        <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" fill="none" />
-      </svg>
+      <nd-icon name="close" :size="12" />
     </span>
-    <svg class="nd-date-picker__icon" viewBox="0 0 14 14" width="13" height="13" aria-hidden="true">
-      <path
-        d="M2 3.5h10v8.5H2zM2 6h10M4.5 2v2.5M9.5 2v2.5"
-        stroke="currentColor"
-        stroke-width="1.2"
-        fill="none"
-      />
-    </svg>
+    <nd-icon class="nd-date-picker__icon" name="calendar" :size="14" />
   </div>
 
   <Teleport to="body">
@@ -298,15 +365,32 @@ onBeforeUnmount(() => syncScroll(false))
         :style="panelStyle"
         @click.stop
       >
+        <div class="nd-date-picker__body">
+          <div v-if="visibleShortcuts.length" class="nd-date-picker__shortcuts nd-scroll">
+            <button
+              v-for="(item, i) in visibleShortcuts"
+              :key="i"
+              type="button"
+              class="nd-date-picker__shortcut"
+              :class="{ 'is-disabled': item.disabled }"
+              :disabled="item.disabled"
+              @click="pickShortcut(item)"
+            >
+              {{ item.label }}
+            </button>
+          </div>
+          <div class="nd-date-picker__main">
         <div class="nd-date-picker__head">
-          <button type="button" class="nd-date-picker__nav" @click="nav(-1)">«</button>
+          <button type="button" class="nd-date-picker__nav" @click="nav(-1)">
+            <nd-icon name="chevrons-left" :size="12" />
+          </button>
           <button
             v-if="mode === 'day'"
             type="button"
             class="nd-date-picker__nav"
             @click="nav(-1, true)"
           >
-            ‹
+            <nd-icon name="chevron-left" :size="12" />
           </button>
           <span class="nd-date-picker__label">
             <button type="button" class="nd-date-picker__label-btn" @click="mode = 'year'">
@@ -327,9 +411,11 @@ onBeforeUnmount(() => syncScroll(false))
             class="nd-date-picker__nav"
             @click="nav(1, true)"
           >
-            ›
+            <nd-icon name="chevron-right" :size="12" />
           </button>
-          <button type="button" class="nd-date-picker__nav" @click="nav(1)">»</button>
+          <button type="button" class="nd-date-picker__nav" @click="nav(1)">
+            <nd-icon name="chevrons-right" :size="12" />
+          </button>
         </div>
 
         <template v-if="mode === 'day'">
@@ -405,6 +491,8 @@ onBeforeUnmount(() => syncScroll(false))
               确定
             </button>
           </span>
+        </div>
+          </div>
         </div>
       </div>
     </Transition>
@@ -508,6 +596,46 @@ onBeforeUnmount(() => syncScroll(false))
   );
 }
 
+.nd-date-picker__body {
+  display: flex;
+  gap: 10px;
+}
+.nd-date-picker__main {
+  flex: 1;
+  min-width: 0;
+}
+.nd-date-picker__shortcuts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 88px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 8px;
+  border-right: 1px dashed var(--nd-line-soft);
+}
+.nd-date-picker__shortcut {
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--nd-text-2);
+  font-family: inherit;
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: var(--nd-transition);
+}
+.nd-date-picker__shortcut:hover:not(:disabled) {
+  color: var(--nd-cyan);
+  background: rgba(0, 240, 255, 0.12);
+  border-color: rgba(0, 240, 255, 0.35);
+}
+.nd-date-picker__shortcut.is-disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .nd-date-picker__head {
   display: flex;
   align-items: center;
@@ -530,8 +658,10 @@ onBeforeUnmount(() => syncScroll(false))
   transition: var(--nd-transition);
 }
 .nd-date-picker__nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--nd-cyan);
-  font-size: 14px;
   line-height: 1;
 }
 .nd-date-picker__nav:hover,

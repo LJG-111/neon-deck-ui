@@ -1,5 +1,6 @@
 <script setup>
 import { computed, inject, ref, watch } from 'vue'
+import NdIcon from '../icon/Icon.vue'
 
 defineOptions({ name: 'NdInputNumber' })
 
@@ -111,9 +112,7 @@ function stepBy(dir) {
       aria-label="decrease"
       @click="stepBy(-1)"
     >
-      <svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true">
-        <path d="M1 5h8" stroke="currentColor" stroke-width="1.6" />
-      </svg>
+      <nd-icon name="minus" :size="12" />
     </button>
     <input
       class="nd-input-number__input"
@@ -135,9 +134,7 @@ function stepBy(dir) {
       aria-label="increase"
       @click="stepBy(1)"
     >
-      <svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true">
-        <path d="M1 5h8M5 1v8" stroke="currentColor" stroke-width="1.6" />
-      </svg>
+      <nd-icon name="plus" :size="12" />
     </button>
   </div>
 </template>

@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, provide, ref, watch } from 'vue'
+import NdIcon from '../icon/Icon.vue'
 
 defineOptions({ name: 'NdCarousel' })
 
@@ -121,7 +122,7 @@ defineExpose({ prev, next, goTo, play, stop })
       aria-label="previous"
       @click="prev"
     >
-      ‹
+      <nd-icon name="chevron-left" :size="22" />
     </button>
     <button
       v-if="arrow !== 'never' && items.length > 1"
@@ -130,7 +131,7 @@ defineExpose({ prev, next, goTo, play, stop })
       aria-label="next"
       @click="next"
     >
-      ›
+      <nd-icon name="chevron-right" :size="22" />
     </button>
 
     <div
@@ -189,6 +190,9 @@ defineExpose({ prev, next, goTo, play, stop })
   position: absolute;
   z-index: 2;
   top: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 36px;
   height: 56px;
   transform: translateY(-50%);

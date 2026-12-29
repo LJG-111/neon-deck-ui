@@ -1,5 +1,6 @@
 <script setup>
 import { inject } from 'vue'
+import NdIcon from '../icon/Icon.vue'
 
 defineOptions({ name: 'NdMenuNode' })
 
@@ -61,16 +62,12 @@ function hasActiveChild(item) {
         >
           <span v-if="item.icon" class="nd-menu-item__icon">{{ item.icon }}</span>
           <span class="nd-menu-item__label">{{ item.label }}</span>
-          <svg
+          <nd-icon
             class="nd-menu-sub__arrow"
             :class="{ 'is-open': isOpen(item.key) }"
-            viewBox="0 0 12 8"
-            width="9"
-            height="6"
-            aria-hidden="true"
-          >
-            <path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.8" fill="none" />
-          </svg>
+            name="chevron-down"
+            :size="11"
+          />
         </button>
         <div class="nd-menu-sub__wrap" :class="{ 'is-open': isOpen(item.key) }">
           <div class="nd-menu-sub__inner">

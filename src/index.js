@@ -46,6 +46,7 @@ import NdRate from './components/rate/Rate.vue'
 import NdCarousel from './components/carousel/Carousel.vue'
 import NdCarouselItem from './components/carousel/CarouselItem.vue'
 import NdImage from './components/image/Image.vue'
+import NdIcon from './components/icon/Icon.vue'
 import { message } from './components/message/index.js'
 
 const components = [
@@ -95,6 +96,7 @@ const components = [
   NdCarousel,
   NdCarouselItem,
   NdImage,
+  NdIcon,
 ]
 
 const install = (app) => {
@@ -104,7 +106,7 @@ const install = (app) => {
   app.config.globalProperties.$message = message
 }
 
-const NeonDeckUI = { install, version: '0.1.1' }
+const NeonDeckUI = { install, version: '0.1.2' }
 
 export {
   NdButton,
@@ -153,6 +155,7 @@ export {
   NdCarousel,
   NdCarouselItem,
   NdImage,
+  NdIcon,
   message,
   install,
 }

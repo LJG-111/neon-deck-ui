@@ -1,5 +1,6 @@
 <script setup>
 import { computed, inject } from 'vue'
+import NdIcon from '../icon/Icon.vue'
 
 defineOptions({ name: 'NdCollapseItem' })
 
@@ -33,9 +34,7 @@ function toggle() {
       @click="toggle"
     >
       <span class="nd-collapse-item__arrow">
-        <svg viewBox="0 0 12 8" width="10" height="7" aria-hidden="true">
-          <path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.8" fill="none" />
-        </svg>
+        <nd-icon name="chevron-down" :size="12" />
       </span>
       <span class="nd-collapse-item__title">
         <slot name="title">{{ title }}</slot>

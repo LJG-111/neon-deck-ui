@@ -1,6 +1,7 @@
 <script setup>
 import { computed, inject, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { computePosition, nextZIndex, useClickOutside, useEscape } from '../../utils'
+import NdIcon from '../icon/Icon.vue'
 
 defineOptions({ name: 'NdColorPicker', inheritAttrs: false })
 
@@ -223,9 +224,7 @@ onBeforeUnmount(() => syncScroll(false))
     <span :class="modelValue ? 'nd-color-picker__text' : 'nd-color-picker__placeholder'">
       {{ modelValue || placeholder }}
     </span>
-    <svg class="nd-color-picker__arrow" viewBox="0 0 12 8" width="11" height="8" aria-hidden="true">
-      <path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.6" fill="none" />
-    </svg>
+    <nd-icon class="nd-color-picker__arrow" name="chevron-down" :size="12" />
   </div>
 
   <Teleport to="body">

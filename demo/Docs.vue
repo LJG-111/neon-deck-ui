@@ -6,6 +6,7 @@ import baseMd from '../docs/api-base.md?raw'
 import displayMd from '../docs/api-display.md?raw'
 import feedbackMd from '../docs/api-feedback.md?raw'
 import navigationMd from '../docs/api-navigation.md?raw'
+import { iconNames } from '../src/components/icon/icons.js'
 
 /* ---------- Markdown 解析 ---------- */
 const renderer = {
@@ -122,6 +123,13 @@ const demo = reactive({
   uploadFiles: [],
   uploadPics: [],
 })
+
+const dateShortcuts = [
+  { label: '今天', value: () => new Date() },
+  { label: '一周前', value: () => { const d = new Date(); d.setDate(d.getDate() - 7); return d } },
+  { label: '本月 1 日', value: () => { const d = new Date(); d.setDate(1); return d } },
+  { label: '固定日期', value: '2026-01-01' },
+]
 
 const cascaderOptions = [
   {
@@ -437,6 +445,7 @@ const stepsItems = [
             <div class="demo-row" style="width: 100%; max-width: 560px">
               <nd-date-picker v-model="demo.date" clearable />
               <nd-date-picker v-model="demo.datetime" type="datetime" placeholder="选择日期时间" />
+              <nd-date-picker v-model="demo.date" :shortcuts="dateShortcuts" placeholder="自定义快捷选项" />
             </div>
           </template>
 
@@ -697,6 +706,29 @@ const stepsItems = [
             <div class="demo-row">
               <nd-image v-for="(s, i) in slides" :key="i" :src="s" alt="slide" :width="120" :height="90" :preview-src-list="slides" />
               <nd-image src="/broken-image.png" alt="broken" :width="120" :height="90" />
+            </div>
+          </template>
+
+          <!-- Icon -->
+          <template v-else-if="active.key === 'icon'">
+            <div class="demo-col" style="width: 100%">
+              <div class="demo-row">
+                <nd-icon name="terminal" :size="22" color="var(--nd-cyan)" />
+                <nd-icon name="shield" :size="22" color="var(--nd-lime)" />
+                <nd-icon name="zap" :size="22" color="var(--nd-amber)" />
+                <nd-icon name="heart" :size="22" color="var(--nd-magenta)" />
+                <nd-icon name="refresh" :size="22" spin color="var(--nd-cyan)" />
+                <nd-button type="primary" size="sm">
+                  <template #icon><nd-icon name="upload" :size="14" /></template>
+                  上传
+                </nd-button>
+              </div>
+              <div class="icon-wall">
+                <div v-for="n in iconNames" :key="n" class="icon-wall__item">
+                  <nd-icon :name="n" :size="20" />
+                  <span>{{ n }}</span>
+                </div>
+              </div>
             </div>
           </template>
 
@@ -1076,6 +1108,34 @@ const stepsItems = [
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/* 图标一览 */
+.icon-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.icon-wall__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 4px;
+  font-size: 10px;
+  color: var(--nd-text-2);
+  border: 1px solid var(--nd-line-soft);
+  transition: var(--nd-transition);
+}
+
+.icon-wall__item:hover {
+  color: var(--nd-cyan);
+  border-color: rgba(0, 240, 255, 0.4);
+  background: rgba(0, 240, 255, 0.06);
 }
 
 .docs-code {

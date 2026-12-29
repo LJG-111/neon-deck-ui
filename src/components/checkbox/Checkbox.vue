@@ -1,5 +1,6 @@
 <script setup>
 import { computed, inject } from 'vue'
+import NdIcon from '../icon/Icon.vue'
 
 defineOptions({ name: 'NdCheckbox' })
 
@@ -51,15 +52,7 @@ function toggle() {
     @click.prevent="toggle"
   >
     <span class="nd-checkbox__box">
-      <svg v-if="checked" viewBox="0 0 12 10" width="10" height="8" aria-hidden="true">
-        <path
-          d="M1 5l3.2 3.2L11 1.4"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="square"
-        />
-      </svg>
+      <nd-icon v-if="checked" name="check" :size="12" />
       <span v-else-if="isIndeterminate" class="nd-checkbox__minus" />
     </span>
     <span v-if="label !== '' || $slots.default" class="nd-checkbox__label">

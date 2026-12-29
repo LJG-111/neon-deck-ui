@@ -1,6 +1,6 @@
 # 展示组件 API
 
-neon-deck-ui 展示类组件的 API 参考，涵盖标签、徽标、头像、卡片、表格、进度条、时间轴、折叠面板、标签页、空状态、骨架屏、分割线、轮播图、轮播图项与图片共 17 个组件。所有组件均已通过 `app.use(NeonDeckUI)` 全局注册（组件名 `NdXxx`，模板中使用 kebab-case 标签如 `<nd-tag>`），也可从 `neon-deck-ui` 具名导入。
+neon-deck-ui 展示类组件的 API 参考，涵盖标签、徽标、头像、卡片、表格、进度条、时间轴、折叠面板、标签页、空状态、骨架屏、分割线、轮播图、轮播图项、图片与图标共 18 个组件。所有组件均已通过 `app.use(NeonDeckUI)` 全局注册（组件名 `NdXxx`，模板中使用 kebab-case 标签如 `<nd-tag>`），也可从 `neon-deck-ui` 具名导入。
 
 ## Tag 标签
 
@@ -636,4 +636,38 @@ const slides = ['/slide-1.jpg', '/slide-2.jpg']
 
 - 预览浮层传送至 `body` 渲染，打开期间锁定 `body` 滚动；点击遮罩、关闭按钮或按 `ESC` 关闭；多图时可通过左右箭头按钮或键盘 `←` / `→` 切换。
 - 初始预览图片为 `previewSrcList` 中与 `src` 相等的一项，找不到时取第一项。
+
+## Icon 图标
+
+内置线性图标组件，提供一套 24x24 网格的描边 SVG 图标，支持自定义尺寸、颜色与旋转。
+
+```vue
+<template>
+  <nd-icon name="terminal" :size="20" color="var(--nd-cyan)" />
+  <nd-icon name="heart" :size="20" color="var(--nd-magenta)" />
+  <nd-icon name="refresh" spin />
+  <nd-button type="primary">
+    <template #icon><nd-icon name="upload" :size="14" /></template>
+    上传
+  </nd-button>
+</template>
+```
+
+### Props
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| name | `String` | `''` | 图标名称，见下方内置图标列表；未知名称渲染为空 SVG |
+| size | `Number \| String` | `'1em'` | 尺寸。数字或纯数字字符串按 `px` 处理，其他字符串原样作为 CSS 宽高（如 `'1em'`、`'20px'`） |
+| color | `String` | `'currentColor'` | 描边颜色；默认继承当前文字颜色，也可传入任意 CSS 颜色值 |
+| spin | `Boolean` | `false` | 是否持续旋转（1s 线性无限循环） |
+
+其他说明：
+
+- 图标为纯 SVG 描边实现，`aria-hidden="true"`，不参与无障碍朗读，可放在按钮插槽或文本旁。
+- 内置图标（共 49 个）：
+  - 操作：`check` `close` `plus` `minus` `search` `filter` `refresh` `more` `edit` `copy` `save` `trash` `download` `upload` `sliders`
+  - 方向：`chevron-up` `chevron-down` `chevron-left` `chevron-right` `chevrons-left` `chevrons-right` `arrow-up` `arrow-down` `arrow-left` `arrow-right`
+  - 常用：`calendar` `clock` `user` `home` `bell` `mail` `lock` `eye` `info` `warning` `error` `star` `heart` `link` `external`
+  - 布局与终端：`menu` `grid` `list` `folder` `file` `terminal` `shield` `zap` `image`
 

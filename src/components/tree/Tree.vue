@@ -1,5 +1,6 @@
 <script setup>
 import { computed, inject, ref, watch } from 'vue'
+import NdIcon from '../icon/Icon.vue'
 
 defineOptions({ name: 'NdTree' })
 
@@ -190,7 +191,7 @@ defineExpose({ expandAll, collapseAll, getCheckedNodes })
         :class="{ 'is-expanded': expanded.has(node.key), 'is-leaf': !node.hasChildren }"
         @click.stop="toggle(node)"
       >
-        ▸
+        <nd-icon name="chevron-right" :size="12" />
       </span>
       <span
         v-if="showCheckbox"
@@ -198,9 +199,7 @@ defineExpose({ expandAll, collapseAll, getCheckedNodes })
         :class="{ 'is-checked': isChecked(node), 'is-indeterminate': isIndeterminate(node) }"
         @click.stop="toggleCheck(node)"
       >
-        <svg v-if="isChecked(node)" viewBox="0 0 12 10" width="9" height="7" aria-hidden="true">
-          <path d="M1 5l3.2 3.2L11 1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" />
-        </svg>
+        <nd-icon v-if="isChecked(node)" name="check" :size="11" />
         <i v-else-if="isIndeterminate(node)" class="nd-tree__minus" />
       </span>
       <span class="nd-tree__label">
@@ -241,11 +240,12 @@ defineExpose({ expandAll, collapseAll, getCheckedNodes })
 }
 
 .nd-tree__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 16px;
   flex-shrink: 0;
-  text-align: center;
   color: var(--nd-text-3);
-  font-size: 12px;
   transition: transform var(--nd-transition), color var(--nd-transition);
 }
 .nd-tree__arrow.is-expanded {

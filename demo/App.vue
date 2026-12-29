@@ -29,6 +29,12 @@ const radio = ref('auto')
 const sw = ref(true)
 const slider = ref(64)
 const date = ref('2026-12-25')
+const dateShortcuts = [
+  { label: '今天', value: () => new Date() },
+  { label: '一周前', value: () => { const d = new Date(); d.setDate(d.getDate() - 7); return d } },
+  { label: '本月 1 日', value: () => { const d = new Date(); d.setDate(1); return d } },
+  { label: '固定日期', value: '2026-01-01' },
+]
 const cascader = ref(['neon', 'neon-core'])
 const treeChecked = ref(['nodes-list'])
 const color = ref('#00f0ff')
@@ -269,14 +275,14 @@ function onMenuSelect(key) {
       <div class="hero__eyebrow">// Terminal-Grade Vue 3 Component Library</div>
       <h1 class="hero__title">NEON DECK UI</h1>
       <p class="hero__sub">
-        赛博终端风格 · PC 端 Vue 3 组件库 · 37 个组件 · 零运行时依赖
+        赛博终端风格 · PC 端 Vue 3 组件库 · 38 个组件 · 零运行时依赖
       </p>
     </div>
     <div class="hero__meta">
       <nd-tag type="cyan" effect="solid">VUE 3</nd-tag>
       <nd-tag type="magenta" effect="outline">CYBERPUNK</nd-tag>
       <nd-tag type="lime">NPM READY</nd-tag>
-      <nd-tag type="amber" effect="outline">v0.1.0</nd-tag>
+      <nd-tag type="amber" effect="outline">v0.1.2</nd-tag>
     </div>
   </header>
 
@@ -497,7 +503,7 @@ function onMenuSelect(key) {
     <div class="section__head">
       <span class="section__index">04</span>
       <h2 class="section__title">Display 展示</h2>
-      <span class="section__hint">TAG / BADGE / AVATAR / CARD</span>
+      <span class="section__hint">TAG / BADGE / AVATAR / CARD / ICON</span>
     </div>
     <div class="grid-2">
       <div class="stack">
@@ -543,6 +549,25 @@ function onMenuSelect(key) {
             <nd-avatar :size="48" shape="square" text="Neo Deck" />
             <nd-avatar :size="36" src="/nonexistent-avatar.png" alt="ND" />
             <nd-avatar :size="52" text="L" />
+          </div>
+        </div>
+        <div>
+          <div class="field-label">Icon / built-in set</div>
+          <div class="row" style="gap: 14px">
+            <nd-icon name="terminal" :size="20" color="var(--nd-cyan)" />
+            <nd-icon name="shield" :size="20" color="var(--nd-lime)" />
+            <nd-icon name="zap" :size="20" color="var(--nd-amber)" />
+            <nd-icon name="heart" :size="20" color="var(--nd-magenta)" />
+            <nd-icon name="star" :size="20" />
+            <nd-icon name="refresh" :size="20" spin color="var(--nd-cyan)" />
+            <nd-button type="primary" size="sm">
+              <template #icon><nd-icon name="upload" :size="14" /></template>
+              上传
+            </nd-button>
+            <nd-button size="sm">
+              <template #icon><nd-icon name="download" :size="14" /></template>
+              下载
+            </nd-button>
           </div>
         </div>
         <div>
@@ -882,6 +907,7 @@ function onMenuSelect(key) {
         <div class="row">
           <nd-date-picker v-model="date" clearable />
           <nd-date-picker type="datetime" placeholder="选择日期时间" />
+          <nd-date-picker v-model="date" :shortcuts="dateShortcuts" placeholder="自定义快捷选项" />
         </div>
 
         <div class="field-label">Cascader / filterable</div>
@@ -932,7 +958,7 @@ function onMenuSelect(key) {
   <Docs v-else />
 
   <footer class="footer">
-    <span>NEON DECK UI // BUILD 0.1.1 // VUE 3 + VITE</span>
+    <span>NEON DECK UI // BUILD 0.1.2 // VUE 3 + VITE</span>
     <span>NPM INSTALL NEON-DECK-UI</span>
   </footer>
 

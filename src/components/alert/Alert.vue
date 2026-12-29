@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import NdIcon from '../icon/Icon.vue'
 
 defineOptions({ name: 'NdAlert' })
 
@@ -14,7 +15,7 @@ defineProps({
 
 const emit = defineEmits(['close'])
 const visible = ref(true)
-const marks = { info: '[i]', success: '[✓]', warning: '[!]', error: '[×]' }
+const markIcons = { info: 'info', success: 'check', warning: 'warning', error: 'error' }
 
 function close() {
   visible.value = false
@@ -30,7 +31,9 @@ function close() {
       :class="`nd-alert--${type}`"
       role="alert"
     >
-      <span v-if="showIcon" class="nd-alert__mark">{{ marks[type] || marks.info }}</span>
+      <span v-if="showIcon" class="nd-alert__mark">
+        <nd-icon :name="markIcons[type] || markIcons.info" :size="14" />
+      </span>
       <div class="nd-alert__content">
         <div v-if="title || $slots.title" class="nd-alert__title">
           <slot name="title">{{ title }}</slot>
@@ -46,9 +49,7 @@ function close() {
         aria-label="close"
         @click="close"
       >
-        <svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true">
-          <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.8" fill="none" />
-        </svg>
+        <nd-icon name="close" :size="12" />
       </button>
     </div>
   </Transition>
@@ -92,12 +93,11 @@ function close() {
 
 .nd-alert__mark {
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 2px;
   color: var(--nd-alert-color);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1.5;
-  text-shadow: 0 0 8px rgba(var(--nd-alert-rgb), 0.6);
+  filter: drop-shadow(0 0 5px rgba(var(--nd-alert-rgb), 0.6));
 }
 
 .nd-alert__content {

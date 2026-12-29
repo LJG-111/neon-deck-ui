@@ -1,6 +1,7 @@
 <script setup>
 import { computed, inject, onBeforeUnmount, ref } from 'vue'
 import { nextZIndex, useBodyLock, useEscape } from '../../utils'
+import NdIcon from '../icon/Icon.vue'
 
 defineOptions({ name: 'NdUpload', inheritAttrs: false })
 
@@ -353,7 +354,7 @@ defineExpose({ openPicker, submit, abort, remove, clear, inputRef })
       @drop.prevent="dragover = false; handleFiles($event.dataTransfer.files)"
     >
       <slot>
-        <span class="nd-upload__icon">⇧</span>
+        <span class="nd-upload__icon"><nd-icon name="upload" :size="18" /></span>
         <span>{{ drag ? '拖拽文件到此处，或点击选择' : '点击选择文件' }}</span>
       </slot>
     </div>
@@ -387,9 +388,7 @@ defineExpose({ openPicker, submit, abort, remove, clear, inputRef })
             :disabled="disabled"
             @click="remove(file)"
           >
-            <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
-              <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" fill="none" />
-            </svg>
+            <nd-icon name="close" :size="12" />
           </button>
           <div v-if="listType !== 'picture'" class="nd-upload__bar">
             <i :style="{ width: file.percentage + '%' }" />
@@ -402,7 +401,7 @@ defineExpose({ openPicker, submit, abort, remove, clear, inputRef })
               :disabled="disabled"
               @click="remove(file)"
             >
-              ×
+              <nd-icon name="close" :size="11" />
             </button>
           </div>
         </slot>
@@ -419,9 +418,7 @@ defineExpose({ openPicker, submit, abort, remove, clear, inputRef })
         >
           <img :src="previewSrc" alt="preview" />
           <button type="button" class="nd-upload__preview-close" aria-label="close" @click="closePreview">
-            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-              <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" fill="none" />
-            </svg>
+            <nd-icon name="close" :size="15" />
           </button>
         </div>
       </Transition>
@@ -477,7 +474,8 @@ defineExpose({ openPicker, submit, abort, remove, clear, inputRef })
   cursor: not-allowed;
 }
 .nd-upload__icon {
-  font-size: 18px;
+  display: inline-flex;
+  align-items: center;
   line-height: 1;
 }
 .nd-upload__tip {

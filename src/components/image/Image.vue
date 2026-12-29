@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { nextZIndex, useBodyLock, useEscape } from '../../utils'
+import NdIcon from '../icon/Icon.vue'
 
 defineOptions({ name: 'NdImage' })
 
@@ -126,7 +127,7 @@ onBeforeUnmount(() => {
     </template>
     <div v-else class="nd-image__error">
       <slot name="error">
-        <span class="nd-image__error-mark">⌁</span>
+        <span class="nd-image__error-mark"><nd-icon name="warning" :size="24" /></span>
         <span>LOAD FAILED</span>
       </slot>
     </div>
@@ -141,13 +142,15 @@ onBeforeUnmount(() => {
         >
           <img :src="currentSrc" :alt="alt" class="nd-image__viewer-img" />
           <button type="button" class="nd-image__viewer-btn is-close" aria-label="close" @click="closePreview">
-            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-              <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" fill="none" />
-            </svg>
+            <nd-icon name="close" :size="15" />
           </button>
           <template v-if="previewSrcList.length > 1">
-            <button type="button" class="nd-image__viewer-btn is-prev" aria-label="previous" @click.stop="step(-1)">‹</button>
-            <button type="button" class="nd-image__viewer-btn is-next" aria-label="next" @click.stop="step(1)">›</button>
+            <button type="button" class="nd-image__viewer-btn is-prev" aria-label="previous" @click.stop="step(-1)">
+              <nd-icon name="chevron-left" :size="18" />
+            </button>
+            <button type="button" class="nd-image__viewer-btn is-next" aria-label="next" @click.stop="step(1)">
+              <nd-icon name="chevron-right" :size="18" />
+            </button>
             <span class="nd-image__viewer-count">{{ previewIndex + 1 }} / {{ previewSrcList.length }}</span>
           </template>
         </div>
@@ -202,7 +205,8 @@ onBeforeUnmount(() => {
   background: rgba(var(--nd-red-rgb), 0.05);
 }
 .nd-image__error-mark {
-  font-size: 26px;
+  display: inline-flex;
+  align-items: center;
   line-height: 1;
 }
 

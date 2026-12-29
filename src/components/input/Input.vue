@@ -1,5 +1,6 @@
 <script setup>
 import { computed, inject, ref, useAttrs } from 'vue'
+import NdIcon from '../icon/Icon.vue'
 
 defineOptions({ name: 'NdInput', inheritAttrs: false })
 
@@ -133,9 +134,7 @@ defineExpose({ focus, blur, inputRef })
       @mousedown.prevent
       @click="clear"
     >
-      <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
-        <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" fill="none" />
-      </svg>
+      <nd-icon name="close" :size="11" />
     </button>
     <span v-if="$slots.suffix" class="nd-input__affix nd-input__suffix"><slot name="suffix" /></span>
   </div>

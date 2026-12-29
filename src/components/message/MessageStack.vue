@@ -1,7 +1,8 @@
 <script setup>
 import { ref } from 'vue'
+import NdIcon from '../icon/Icon.vue'
 
-const icons = { info: '[i]', success: '[✓]', warning: '[!]', error: '[×]' }
+const iconMap = { info: 'info', success: 'check', warning: 'warning', error: 'error' }
 const list = ref([])
 let seed = 0
 
@@ -44,7 +45,9 @@ defineExpose({ add, remove, closeAll })
         role="status"
         @click="remove(m.id)"
       >
-        <span class="nd-message__icon">{{ icons[m.type] || icons.info }}</span>
+        <span class="nd-message__icon">
+          <nd-icon :name="iconMap[m.type] || iconMap.info" :size="13" />
+        </span>
         <span class="nd-message__text">{{ m.message }}</span>
       </div>
     </TransitionGroup>
@@ -113,6 +116,8 @@ defineExpose({ add, remove, closeAll })
 
 .nd-message__icon {
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
   color: var(--nd-msg-color);
   font-size: 11px;
   font-weight: 700;

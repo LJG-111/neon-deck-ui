@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import NdIcon from '../icon/Icon.vue'
 
 defineOptions({ name: 'NdPagination' })
 
@@ -58,9 +59,7 @@ function onMore(type) {
       aria-label="prev page"
       @click="go(current - 1)"
     >
-      <svg viewBox="0 0 8 12" width="7" height="10" aria-hidden="true">
-        <path d="M6 1L1 6l5 5" stroke="currentColor" stroke-width="1.8" fill="none" />
-      </svg>
+      <nd-icon name="chevron-left" :size="12" />
     </button>
     <template v-for="p in pages" :key="p">
       <button
@@ -90,9 +89,7 @@ function onMore(type) {
       aria-label="next page"
       @click="go(current + 1)"
     >
-      <svg viewBox="0 0 8 12" width="7" height="10" aria-hidden="true">
-        <path d="M2 1l5 5-5 5" stroke="currentColor" stroke-width="1.8" fill="none" />
-      </svg>
+      <nd-icon name="chevron-right" :size="12" />
     </button>
   </nav>
 </template>

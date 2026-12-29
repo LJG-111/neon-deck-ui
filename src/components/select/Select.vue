@@ -13,6 +13,7 @@ import {
   useClickOutside,
   useEscape,
 } from '../../utils'
+import NdIcon from '../icon/Icon.vue'
 
 defineOptions({ name: 'NdSelect', inheritAttrs: false })
 
@@ -173,7 +174,12 @@ onBeforeUnmount(() => {
       <template v-if="multiple">
         <span v-for="opt in selectedList" :key="opt.value" class="nd-select__tag">
           {{ opt.label }}
-          <i class="nd-select__tag-x" @click.stop="removeValue(opt.value)">×</i>
+          <nd-icon
+            class="nd-select__tag-x"
+            name="close"
+            :size="10"
+            @click.stop="removeValue(opt.value)"
+          />
         </span>
         <span v-if="!hasSelection" class="nd-select__placeholder">{{ placeholder }}</span>
       </template>
@@ -187,13 +193,14 @@ onBeforeUnmount(() => {
       class="nd-select__clear"
       @click.stop="clear"
     >
-      <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
-        <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" fill="none" />
-      </svg>
+      <nd-icon name="close" :size="12" />
     </span>
-    <svg class="nd-select__arrow" :class="{ 'is-open': open }" viewBox="0 0 12 8" width="11" height="8" aria-hidden="true">
-      <path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.6" fill="none" />
-    </svg>
+    <nd-icon
+      class="nd-select__arrow"
+      :class="{ 'is-open': open }"
+      name="chevron-down"
+      :size="12"
+    />
   </div>
 
   <Teleport to="body">
@@ -221,9 +228,13 @@ onBeforeUnmount(() => {
             :class="{ 'is-selected': isSelected(opt), 'is-disabled': opt.disabled }"
             @click="pick(opt)"
           >
-            <span class="nd-select__option-mark">{{ isSelected(opt) ? '▸' : '' }}</span>
+            <span class="nd-select__option-mark">
+              <nd-icon v-if="isSelected(opt)" name="chevron-right" :size="10" />
+            </span>
             <span class="nd-select__option-label">{{ opt.label }}</span>
-            <span v-if="isSelected(opt)" class="nd-select__option-check">✓</span>
+            <span v-if="isSelected(opt)" class="nd-select__option-check">
+              <nd-icon name="check" :size="12" />
+            </span>
           </div>
           <div v-if="!filtered.length" class="nd-select__empty">// NO MATCH</div>
         </div>
@@ -311,7 +322,8 @@ onBeforeUnmount(() => {
 }
 
 .nd-select__tag-x {
-  font-style: normal;
+  display: inline-flex;
+  align-items: center;
   cursor: pointer;
   opacity: 0.7;
 }
@@ -412,6 +424,9 @@ onBeforeUnmount(() => {
   cursor: not-allowed;
 }
 .nd-select__option-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 10px;
   color: var(--nd-cyan);
   flex-shrink: 0;
@@ -423,8 +438,9 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 }
 .nd-select__option-check {
+  display: inline-flex;
+  align-items: center;
   color: var(--nd-cyan);
-  font-size: 11px;
 }
 
 .nd-select__empty {

@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { nextZIndex, useBodyLock, useEscape } from '../../utils'
 import NdButton from '../button/Button.vue'
+import NdIcon from '../icon/Icon.vue'
 
 defineOptions({ name: 'NdDrawer' })
 
@@ -103,9 +104,7 @@ function onMask() {
               aria-label="close"
               @click="close('x')"
             >
-              <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
-                <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.8" fill="none" />
-              </svg>
+              <nd-icon name="close" :size="12" />
             </button>
           </div>
           <div v-if="title || $slots.header" class="nd-drawer__header">
